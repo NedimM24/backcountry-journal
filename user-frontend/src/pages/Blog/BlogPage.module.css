@@ -72,8 +72,7 @@
     .container{
         display: flex;
         flex-direction: column;
-        justify-self: center;
         width: 80%;
-        
+        margin-inline: auto;
     }
 }

@@ -45,9 +45,8 @@
     .main{
         display: flex;
         flex-direction: column;
-        justify-self: center;
         width: 90%;
-        
+        margin-inline: auto;
     }
 }
 
