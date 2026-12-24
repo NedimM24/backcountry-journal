@@ -30,6 +30,10 @@ export async function createUser(req: Request, res: Response){
 //READ
 export async function getUser(req: Request, res: Response){
     const userId = Number(req.params.id);
+    if (userId !== res.locals.userId) {
+        res.sendStatus(403);
+        return;
+    }
     const user = await getUserQuery(userId);
     res.json(user);
 }

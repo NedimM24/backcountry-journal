@@ -10,14 +10,25 @@ import { validateUpdateComment } from '../validation/validateUpdateComment';
 import { isCommentOwner } from '../middleware/isCommentOwner';
 import { isAdmin } from '../middleware/isAdmin';
 import { isAdminOrCommentOwner } from '../middleware/isAdminOrCommentOwner';
+import { getPostById, getPublishedPostById } from '../queries/postQueries';
 
 const commentRouter = express.Router();
 
+const requireVisiblePost: express.RequestHandler = async (req, res, next) => {
+    const postId = Number(req.params.id);
+    const findPost = res.locals.userRole === 'admin' ? getPostById : getPublishedPostById;
+    if (!Number.isInteger(postId) || !(await findPost(postId))) {
+        res.status(404).json({ message: 'Post not found' });
+        return;
+    }
+    next();
+};
+
 //CREATE
-commentRouter.post('/posts/:id/comments', verifyToken, validateCreateComment, postComment)
+commentRouter.post('/posts/:id/comments', verifyToken, validateCreateComment, requireVisiblePost, postComment)
 
 //READ
-commentRouter.get('/posts/:id/comments', verifyToken, getComments)
+commentRouter.get('/posts/:id/comments', verifyToken, requireVisiblePost, getComments)
 commentRouter.get('/comments/count', verifyToken, isAdmin, getCommentCount)
 
 //UPDATE

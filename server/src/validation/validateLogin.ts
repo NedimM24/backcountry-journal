@@ -10,6 +10,7 @@ export const validateLogin = [
         .withMessage("Please provide a valid email address.")
         .normalizeEmail(),
     body('password')
+        .hide()
         .notEmpty().withMessage("Password is required.")
         .isLength({ min: 8, max: 128 }).withMessage("Password must be between 8 and 128 charachters."),
     (req: Request, res: Response, next: NextFunction) => {

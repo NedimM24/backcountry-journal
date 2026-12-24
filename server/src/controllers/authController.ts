@@ -11,36 +11,18 @@ import { getUserByEmail
         const userEmail = req.body.email;
         const password = req.body.password;
 
-        //CHECK IF THERE IS A USER
         const user = await getUserByEmail(userEmail);
-        if(!user){
-            console.error("Login operation failed");
-            res.status(404).json({message: "User not found"})
+        if (!user || !(await bcrypt.compare(password, user.password))) {
+            res.status(401).json({ message: "Invalid email or password" });
             return;
         }
-        
-        //COMPARE THE HASHED PW
-        const isMatch = await bcrypt.compare(password, user.password)
-            if(isMatch){
-                //GENERATE TOKEN
-                const token = jwt.sign(
-                    {
-                        userId: user.id,
-                        userRole: user.role
-                    },
-                    jwtSecret,
-                    {
-                        expiresIn: '1h'
-                    }
-                );
-                res.json({
-                    token,
-                    role: user.role,
-                });
 
-            } else {
-                res.status(401).json({message: "Incorrect password"})
-            }
+        const token = jwt.sign(
+            { userId: user.id, userRole: user.role },
+            jwtSecret,
+            { expiresIn: '1h' }
+        );
+        res.json({ token, role: user.role });
     } catch(error){
             console.error("Error logging in", error);
             res.status(500).json({message: "Internal server error"})
